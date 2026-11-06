@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 @TeleOp(name="Matthew Teleop", group="Linear OpMode")
-public class MatthewTeleop extends LinearOpMode {
+public class Teleop extends LinearOpMode {
 
     // Declare OpMode members for each of the 4 motors.
     private ElapsedTime runtime = new ElapsedTime();
@@ -13,9 +13,9 @@ public class MatthewTeleop extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
-
     @Override
     public void runOpMode() {
+        // match to the name on the control hub                  this👇
         frontLeftDrive = hardwareMap.get(DcMotor.class, "fl");
         backLeftDrive = hardwareMap.get(DcMotor.class, "bl");
         frontRightDrive = hardwareMap.get(DcMotor.class, "fr");
@@ -64,7 +64,7 @@ public class MatthewTeleop extends LinearOpMode {
             }
 
             //slow mode code                              percent
-            double speedMultiplier = gamepad1.right_bumper ? 0.5 : 1.0;
+            double speedMultiplier = gamepad1.right_bumper ? 0.3 : 1.0;
             //apply slow to the motor power
             frontLeftPower  *= speedMultiplier;
             frontRightPower *= speedMultiplier;
