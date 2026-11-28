@@ -20,7 +20,8 @@ public class FlyWheelSubsystem extends SubsystemBase{
 
         // Initialize motor
         outtakeMotor = hardwareMap.get(DcMotorEx.class, "outtakeMotor");
-        outtakeMotor.setDirection(DcMotorEx.Direction.FORWARD);
+        // REVERSE after robot test 2: FORWARD spun the flywheel the wrong way
+        outtakeMotor.setDirection(DcMotorEx.Direction.REVERSE);
 
         // Use FLOAT for the flywheel to coast to a gradual stop
         // Use BRAKE to stop quickly

@@ -20,9 +20,9 @@ public class TransferSubsystem {
         // MOTOR NAME CONFIG
         motor = hwMap.get(DcMotorEx.class, "transfer");
 
-        // With FORWARD, positive power spins the shaft counterclockwise, so REVERSE gives clockwise
-        //TUNE w/ FORWARD or BACKWARD
-        motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        // FORWARD after robot test 2: REVERSE ran the intake/transfer the wrong way.
+        // If it ever runs backwards again, flip this to REVERSE.
+        motor.setDirection(DcMotorSimple.Direction.FORWARD);
 
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
