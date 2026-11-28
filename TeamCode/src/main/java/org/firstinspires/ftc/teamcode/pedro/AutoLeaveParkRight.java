@@ -24,7 +24,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  */
 @Autonomous(name = "Auto Leave Park R", group = "Pedro", preselectTeleOp = "Matthew Teleop")
 public class AutoLeaveParkRight extends LinearOpMode {
-    private static final double parkX = 50;      // length of field is 144 in
+    private static final double parkX = 90;      // length of field is 144 in
     private static final double parkY = 4;       // length of field is 144 in
     private static final double parkHeading = 0;  //direction
 
