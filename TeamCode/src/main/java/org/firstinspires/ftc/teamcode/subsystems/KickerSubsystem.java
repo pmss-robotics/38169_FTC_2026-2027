@@ -33,7 +33,8 @@ public class KickerSubsystem {
 
     public KickerSubsystem(HardwareMap hardwareMap) {
         servo = hardwareMap.get(Servo.class, "kicker");
-        servo.setDirection(Servo.Direction.FORWARD);
+        // REVERSE after first robot test: FORWARD kicked the wrong way
+        servo.setDirection(Servo.Direction.REVERSE);
         rest();
     }
 
