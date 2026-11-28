@@ -24,6 +24,10 @@ import org.firstinspires.ftc.teamcode.subsystems.YAxisMotor;
  *   D-pad up / down    : extend / retract shooter ramp (max 2/3 turn)
  *   D-pad left / right : (unused, no turret X on the robot)
  *   Start (tap)        : re-zero heading (point robot straight away from the drivers first)
+ *                        gamepad rumbles once to confirm
+ *   Guide (tap)        : SAFETY NET, toggle field-centric <-> robot-centric drive
+ *                        (Logitech logo / PS button; the MODE button can't be read by code)
+ *                        rumbles 1 blip = field-centric, 2 blips = robot-centric
  *
  * FUTURE (not wired yet):
  *   B                  : blocker toggle
@@ -73,7 +77,12 @@ public class Team4Teleop extends LinearOpMode {
         boolean flywheelOn = false;
 
         // Last loop's button states, so one press only counts once
-        boolean lastY = false, lastX = false, lastStart = false;
+        boolean lastY = false, lastX = false, lastStart = false, lastGuide = false;
+
+        // Drive safety net + heading reset feedback
+        boolean fieldCentric = true;     // Guide toggles to robot-centric if field-centric misbehaves
+        int headingResets = 0;           // how many times START re-zeroed the heading
+        double lastResetTime = -1;       // match time of the last reset (-1 = never)
 
         // What we last told the hardware, so we only send commands when something changes
         Mode intakeMode = Mode.OFF;
@@ -97,13 +106,29 @@ public class Team4Teleop extends LinearOpMode {
             // ---------------- DRIVE ----------------
             if (gamepad1.start && !lastStart) {
                 drive.resetHeading();
+                headingResets++;
+                lastResetTime = teleopTimer.seconds();
+                gamepad1.rumble(250);                     // one buzz = heading reset done
             }
-            drive.drive(
-                    gamepad1.left_stick_x,
-                    -gamepad1.left_stick_y,
-                    gamepad1.right_stick_x,
-                    INPUT_CURVE
-            );
+            if (gamepad1.guide && !lastGuide) {
+                fieldCentric = !fieldCentric;
+                gamepad1.rumbleBlips(fieldCentric ? 1 : 2);  // 1 = field-centric, 2 = robot-centric
+            }
+            if (fieldCentric) {
+                drive.drive(
+                        gamepad1.left_stick_x,
+                        -gamepad1.left_stick_y,
+                        gamepad1.right_stick_x,
+                        INPUT_CURVE
+                );
+            } else {
+                drive.driveRobotCentric(
+                        gamepad1.left_stick_x,
+                        -gamepad1.left_stick_y,
+                        gamepad1.right_stick_x,
+                        INPUT_CURVE
+                );
+            }
 
             // ---------------- TOGGLES ----------------
             if (gamepad1.y && !lastY) intakeOn = !intakeOn;
@@ -166,8 +191,15 @@ public class Team4Teleop extends LinearOpMode {
             lastY = gamepad1.y;
             lastX = gamepad1.x;
             lastStart = gamepad1.start;
+            lastGuide = gamepad1.guide;
 
             // ---------------- TELEMETRY ----------------
+            telemetry.addData("DRIVE MODE", fieldCentric ? "FIELD-centric" : "ROBOT-centric (backup)");
+            telemetry.addData("Heading reset (START)", headingResets == 0 ? "not pressed yet"
+                    : String.format("x%d, last at %.1fs", headingResets, lastResetTime));
+            // Live button check: these should flip to PRESSED while you hold the button
+            telemetry.addData("Button test", "START %s | GUIDE %s",
+                    gamepad1.start ? "PRESSED" : "-", gamepad1.guide ? "PRESSED" : "-");
             telemetry.addData("Heading (deg)", "%.1f", drive.getHeadingDegrees());
             telemetry.addData("Intake/Transfer", clearing ? "REVERSING" : (intakeOn ? "ON" : "off"));
             telemetry.addData("Flywheel", clearing ? "REVERSING"

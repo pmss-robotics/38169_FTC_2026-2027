@@ -84,6 +84,25 @@ public class Team4Drive {
         backRightDrive.setPower(brPower);
     }
 
+    /**
+     * BACKUP robot-centric drive: same as drive() but ignores the IMU, so "stick up" is always
+     * the robot's own front. Use this if field-centric goes wrong (bad heading / IMU glitch).
+     */
+    public void driveRobotCentric(double rawX, double rawY, double rawRx, int inputCurve) {
+        // input curve
+        double x = Math.copySign(Math.pow(Math.abs(rawX), inputCurve), rawX);
+        double y = Math.copySign(Math.pow(Math.abs(rawY), inputCurve), rawY);
+        double rx = Math.copySign(Math.pow(Math.abs(rawRx), inputCurve), rawRx);
+
+        // Denominator scaling to equally put power in each motor
+        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
+
+        frontLeftDrive.setPower((y + x + rx) / denominator);
+        backLeftDrive.setPower((y - x + rx) / denominator);
+        frontRightDrive.setPower((y - x - rx) / denominator);
+        backRightDrive.setPower((y + x - rx) / denominator);
+    }
+
     // utility methods
 
     // reset imu

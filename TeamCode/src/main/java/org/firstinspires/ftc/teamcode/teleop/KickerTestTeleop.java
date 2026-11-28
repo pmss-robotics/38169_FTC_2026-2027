@@ -12,8 +12,9 @@ import org.firstinspires.ftc.teamcode.subsystems.KickerSubsystem;
  *
  *   A          : go to KICK_POSITION (from KickerSubsystem)
  *   B          : go to REST_POSITION (from KickerSubsystem)
- *   D-pad up   : nudge position +0.05 (about +15 deg)
- *   D-pad down : nudge position -0.05 (about -15 deg)
+ *   Y          : go to 0 deg = servo CENTER (position 0.5)
+ *   D-pad up   : nudge 5 deg clockwise
+ *   D-pad down : nudge 5 deg counterclockwise
  *   X          : sweep slowly between REST and KICK (hold)
  *   Everything is limited to the safe range between REST_ANGLE and KICK_ANGLE.
  *
@@ -45,8 +46,9 @@ public class KickerTestTeleop extends LinearOpMode {
         while (opModeIsActive()) {
             if (gamepad1.a) position = KickerSubsystem.KICK_POSITION;
             if (gamepad1.b) position = KickerSubsystem.REST_POSITION;
-            if (gamepad1.dpad_up && !lastUp) position += 0.05;
-            if (gamepad1.dpad_down && !lastDown) position -= 0.05;
+            if (gamepad1.y) position = KickerSubsystem.angleToPosition(0.0);
+            if (gamepad1.dpad_up && !lastUp) position += 5.0 / KickerSubsystem.SERVO_RANGE_DEG;
+            if (gamepad1.dpad_down && !lastDown) position -= 5.0 / KickerSubsystem.SERVO_RANGE_DEG;
             if (gamepad1.x) {
                 position += sweepStep;
                 if (position >= maxPos || position <= minPos) sweepStep = -sweepStep;
@@ -62,7 +64,7 @@ public class KickerTestTeleop extends LinearOpMode {
                     position, KickerSubsystem.positionToAngle(position));
             telemetry.addData("REST / KICK", "%.0f deg / %.0f deg",
                     KickerSubsystem.REST_ANGLE, KickerSubsystem.KICK_ANGLE);
-            telemetry.addLine("A = kick, B = rest, D-pad = nudge, hold X = sweep");
+            telemetry.addLine("A = kick, B = closed, Y = center (0 deg), D-pad = 5 deg nudge, hold X = sweep");
             telemetry.update();
             sleep(20);
         }

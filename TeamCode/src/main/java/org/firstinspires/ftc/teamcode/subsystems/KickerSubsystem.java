@@ -14,10 +14,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  *
  * Configure Robot name: "kicker".
  *
- * ANGLES are absolute servo angles from the servo's CENTER, looking at the shaft:
+ * ANGLES are servo angles in degrees, looking at the shaft:
+ *   0 deg = the servo's CENTER (position 0.5, a 1500 us pulse, the middle of its 300 deg travel)
  *   positive = clockwise, negative = counterclockwise.
- *   Builder's numbers: REST (closed) = 20 deg counterclockwise, KICK = 60 deg clockwise.
- *   If closed and kick are swapped, swap REST_ANGLE and KICK_ANGLE.
+ *
+ * The CLOSED position is the reference: set CLOSED_ANGLE, and the kick is always
+ * KICK_SWING degrees from closed (+ = clockwise, - = counterclockwise). Moving CLOSED_ANGLE
+ * shifts the whole motion.
+ *   Tune 3: closed = -50 deg (was -20, moved 30 deg higher).
+ *   Tune 4: kick swing reversed to counterclockwise, so kick = -50 - 80 = -130 deg.
  *   If it swings the wrong way entirely, flip DIRECTION.
  *
  * TUNING (do this with the flywheel OFF):
@@ -29,10 +34,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class KickerSubsystem {
 
     // ---- TUNE THESE ----
-    public static final double REST_ANGLE = -20.0;   // closed: 20 deg counterclockwise of center
-    public static final double KICK_ANGLE = 60.0;    // kick: 60 deg clockwise of center
-    public static final double KICK_TIME = 0.25;     // seconds to swing REST -> KICK (80 deg)
-    public static final double REST_TIME = 0.25;     // seconds to swing KICK -> REST (80 deg)
+    public static final double CLOSED_ANGLE = -60.0; // closed (reference): 50 deg counterclockwise of center
+    public static final double KICK_SWING = -95.0;   // kick = closed + this (negative = counterclockwise)
+    public static final double KICK_TIME = 0.35;     // seconds to swing REST -> KICK (80 deg)
+    public static final double REST_TIME = 0.35;     // seconds to swing KICK -> REST (80 deg)
     // FORWARD after robot test 3 (wiring fixed). Flip to REVERSE if it kicks the wrong way.
     public static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
 
@@ -52,8 +57,10 @@ public class KickerSubsystem {
         return (position - 0.5) * SERVO_RANGE_DEG;
     }
 
-    public static final double REST_POSITION = angleToPosition(REST_ANGLE);  // ~0.433
-    public static final double KICK_POSITION = angleToPosition(KICK_ANGLE);  // 0.700
+    public static final double REST_ANGLE = CLOSED_ANGLE;               // -50 deg
+    public static final double KICK_ANGLE = CLOSED_ANGLE + KICK_SWING;  // -130 deg
+    public static final double REST_POSITION = angleToPosition(REST_ANGLE);  // ~0.333
+    public static final double KICK_POSITION = angleToPosition(KICK_ANGLE);  // ~0.067
 
     private final Servo servo;
     private final ElapsedTime timer = new ElapsedTime();
