@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.subsystems.YAxisMotor;
  *   Y (tap)            : toggle intake/transfer (one shared motor)
  *   X (tap)            : toggle shooter flywheel
  *   Back (hold)        : reverse intake/transfer + flywheel to clear jams
- *   D-pad up / down    : raise / lower shooter ramp
+ *   D-pad up / down    : extend / retract shooter ramp (max 2/3 turn)
  *   D-pad left / right : turn turret left / right
  *   Start (tap)        : re-zero heading (point robot straight away from the drivers first)
  *
@@ -39,7 +39,7 @@ public class Team4Teleop extends LinearOpMode {
     private static final double AT_SPEED_TOLERANCE_RPM = 150.0;
     private static final double REVERSE_RPM = 1500.0;      // flywheel speed while Back is held
     private static final double TRIGGER_THRESHOLD = 0.5;   // how far to pull LT to shoot
-    private static final double RAMP_DEG_PER_SEC = 30.0;   // ramp speed while D-pad held
+    private static final double RAMP_DEG_PER_SEC = 120.0;  // ramp servo deg/s while D-pad held (0-240 in ~2 s)
     private static final double TURRET_POWER = 0.4;        // turret power while D-pad held
 
     // What a group of mechanisms is currently doing (only send hardware commands on change)

@@ -2,7 +2,9 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -12,25 +14,33 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  *
  * Configure Robot: add a "Servo" named "rampServo".
  *
- * The rest of the code works in ramp DEGREES (MIN_ANGLE..MAX_ANGLE). This class turns
- * degrees into a servo position (0..1) using SERVO_AT_MIN_ANGLE and SERVO_AT_MAX_ANGLE.
+ * All angles here are SERVO SHAFT degrees:
+ *   0 deg   = ramp fully retracted
+ *   240 deg = 2/3 of a turn, the builder's maximum. The code never goes past this.
+ * Extension is CLOCKWISE (looking at the servo shaft).
  *
- * TUNING:
- *   1. Start with the two servo positions close together so the ramp can't over-travel.
- *   2. Lower the ramp fully with the D-pad; set SERVO_AT_MIN_ANGLE to the "Ramp servo pos"
- *      shown in telemetry where it's fully down.
- *   3. Do the same at the fully raised spot for SERVO_AT_MAX_ANGLE.
- *   4. If D-pad up lowers the ramp, swap the two numbers (or set direction to REVERSE).
+ * SETUP (do this with the servo horn / ramp DISCONNECTED first):
+ *   1. Run the teleop and press INIT: the servo goes to 0 deg (retracted end).
+ *   2. Hold D-pad up. Watch the shaft: it must turn CLOCKWISE. If it turns counterclockwise,
+ *      change EXTEND_DIRECTION below to REVERSE and try again.
+ *   3. Press INIT again (back to 0 deg), then attach the ramp in its fully RETRACTED spot.
+ *   4. Now D-pad up extends, and the code stops at MAX_ANGLE (240 deg).
  *
- * NOTE: servos have no position feedback, so "current angle" is just the last command.
- * The servo moves to MIN_ANGLE as soon as INIT is pressed, so keep hands clear.
+ * NOTE: servos have no position feedback, so "angle" is just the last command.
+ * The servo moves to 0 deg as soon as INIT is pressed, so keep hands clear.
  */
 public class YAxisMotor extends SubsystemBase {
     // ---- TUNE THESE ----
-    public static final double MIN_ANGLE = 0.0;            // ramp fully down (degrees)
-    public static final double MAX_ANGLE = 60.0;           // ramp fully up (degrees)
-    public static final double SERVO_AT_MIN_ANGLE = 0.0;   // placeholder servo position, 0..1
-    public static final double SERVO_AT_MAX_ANGLE = 0.2;   // placeholder (~60 deg on a 300 deg servo)
+    public static final double MIN_ANGLE = 0.0;      // fully retracted (servo degrees)
+    public static final double MAX_ANGLE = 240.0;    // 2/3 turn, do NOT raise this
+    // Flip to REVERSE if D-pad up turns the shaft counterclockwise
+    public static final Servo.Direction EXTEND_DIRECTION = Servo.Direction.FORWARD;
+
+    // goBILDA 2000-series servo in position mode: 300 deg over a 500-2500 us pulse.
+    // (The hub's default 600-2400 us would only give ~270 deg, so we widen it.)
+    private static final double SERVO_RANGE_DEG = 300.0;
+    private static final double PWM_MIN_US = 500.0;
+    private static final double PWM_MAX_US = 2500.0;
 
     private final Telemetry telemetry;
     private final Servo rampServo;
@@ -39,15 +49,17 @@ public class YAxisMotor extends SubsystemBase {
     public YAxisMotor(HardwareMap hardwareMap, Telemetry telemetry) {
         this.telemetry = telemetry;
         rampServo = hardwareMap.get(Servo.class, "rampServo");
-        rampServo.setDirection(Servo.Direction.FORWARD);
+        if (rampServo instanceof ServoImplEx) {
+            ((ServoImplEx) rampServo).setPwmRange(new PwmControl.PwmRange(PWM_MIN_US, PWM_MAX_US));
+        }
+        rampServo.setDirection(EXTEND_DIRECTION);
         setTargetAngle(MIN_ANGLE);
     }
 
-    /** Move the ramp to an absolute angle in degrees (clamped to MIN_ANGLE..MAX_ANGLE). */
+    /** Move the ramp to a servo angle in degrees (clamped to MIN_ANGLE..MAX_ANGLE). */
     public void setTargetAngle(double degrees) {
         targetAngle = Math.max(MIN_ANGLE, Math.min(degrees, MAX_ANGLE));
-        double fraction = (targetAngle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE);
-        rampServo.setPosition(SERVO_AT_MIN_ANGLE + fraction * (SERVO_AT_MAX_ANGLE - SERVO_AT_MIN_ANGLE));
+        rampServo.setPosition(targetAngle / SERVO_RANGE_DEG);
     }
 
     public void adjustAngle(double deltaDegrees) {
@@ -69,7 +81,7 @@ public class YAxisMotor extends SubsystemBase {
 
     @Override
     public void periodic() {
-        telemetry.addData("Ramp angle (deg)", "%.1f", targetAngle);
+        telemetry.addData("Ramp (servo deg)", "%.0f / %.0f max", targetAngle, MAX_ANGLE);
         telemetry.addData("Ramp servo pos", "%.3f", getServoPosition());
     }
 }
