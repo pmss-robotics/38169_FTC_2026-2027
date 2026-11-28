@@ -22,7 +22,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 - The parkX and parkY control the park destination coordinates (robot relative)
 - and the parkHeading controls the direction the robots faces
  */
-@Autonomous(name = "Auto Leave Park R", group = "Pedro", preselectTeleOp = "Matthew Teleop")
+@Autonomous(name = "Auto Leave Park R", group = "Pedro", preselectTeleOp = "Team 4 Teleop")
 public class AutoLeaveParkRight extends LinearOpMode {
     private static final double parkX = 90;      // length of field is 144 in
     private static final double parkY = 4;       // length of field is 144 in
