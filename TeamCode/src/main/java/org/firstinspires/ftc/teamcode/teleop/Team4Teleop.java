@@ -39,8 +39,9 @@ public class Team4Teleop extends LinearOpMode {
     // ---- TUNE THESE ----
     private static final double TELEOP_LENGTH = 120.0;     // teleop match length in seconds
     private static final int INPUT_CURVE = 3;              // 1 linear, 2 quadratic, 3 cubic
-    // true = flip forward/back AND left/right (robot's "front" was its back). Turning unchanged.
-    private static final boolean DRIVE_REVERSED = true;
+    // Drive direction flips (left stick only; turning on the right stick is never flipped)
+    private static final boolean REVERSE_FORWARD_BACK = true;  // flip left stick up/down
+    private static final boolean REVERSE_STRAFE = true;        // flip left stick left/right
     private static final double SHOOT_RPM = 4500.0;        // flywheel speed when X is on
     private static final double AT_SPEED_TOLERANCE_RPM = 150.0;
     private static final double REVERSE_RPM = 1500.0;      // flywheel speed while Back is held
@@ -116,9 +117,8 @@ public class Team4Teleop extends LinearOpMode {
                 fieldCentric = !fieldCentric;
                 gamepad1.rumbleBlips(fieldCentric ? 1 : 2);  // 1 = field-centric, 2 = robot-centric
             }
-            double flip = DRIVE_REVERSED ? -1.0 : 1.0;
-            double moveX = flip * gamepad1.left_stick_x;
-            double moveY = flip * -gamepad1.left_stick_y;
+            double moveX = (REVERSE_STRAFE ? -1.0 : 1.0) * gamepad1.left_stick_x;
+            double moveY = (REVERSE_FORWARD_BACK ? -1.0 : 1.0) * -gamepad1.left_stick_y;
             if (fieldCentric) {
                 drive.drive(moveX, moveY, gamepad1.right_stick_x, INPUT_CURVE);
             } else {
