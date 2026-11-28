@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.FlyWheelSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.IntakeChloe;
 import org.firstinspires.ftc.teamcode.subsystems.KickerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Team4Drive;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
@@ -19,9 +18,9 @@ import org.firstinspires.ftc.teamcode.subsystems.YAxisMotor;
  *   Left stick         : field-centric drive (move)
  *   Right stick X      : turn (heading)
  *   Left trigger (hold): shoot, kicker cycles KICK/REST to load balls into the flywheel
- *   Y (tap)            : toggle intake + transfer
+ *   Y (tap)            : toggle intake/transfer (one shared motor)
  *   X (tap)            : toggle shooter flywheel
- *   Back (hold)        : reverse intake + transfer + flywheel to clear jams
+ *   Back (hold)        : reverse intake/transfer + flywheel to clear jams
  *   D-pad up / down    : raise / lower shooter ramp
  *   D-pad left / right : turn turret left / right
  *   Start (tap)        : re-zero heading (point robot straight away from the drivers first)
@@ -47,7 +46,6 @@ public class Team4Teleop extends LinearOpMode {
     private enum Mode { OFF, FORWARD, REVERSE }
 
     private Team4Drive drive;
-    private IntakeChloe intake;
     private TransferSubsystem transfer;
     private FlyWheelSubsystem flywheel;
     private KickerSubsystem kicker;
@@ -62,14 +60,13 @@ public class Team4Teleop extends LinearOpMode {
         CommandScheduler.getInstance().reset();
 
         drive = new Team4Drive(hardwareMap);
-        intake = new IntakeChloe();
-        intake.init(hardwareMap);
+        // Intake and transfer share ONE motor ("transfer"), so TransferSubsystem drives both
         transfer = new TransferSubsystem();
         transfer.init(hardwareMap);
         flywheel = new FlyWheelSubsystem(hardwareMap, telemetry);
         kicker = new KickerSubsystem(hardwareMap);
         turret = new XAxisMotor(hardwareMap, telemetry);  // zeroes turret encoder: start CENTERED
-        ramp = new YAxisMotor(hardwareMap, telemetry);    // zeroes ramp encoder: start fully DOWN
+        ramp = new YAxisMotor(hardwareMap, telemetry);    // ramp servo moves to fully DOWN at INIT
 
         // Toggle states
         boolean intakeOn = false;
@@ -84,7 +81,7 @@ public class Team4Teleop extends LinearOpMode {
         boolean turretMoving = false;
 
         telemetry.addLine("Team 4 Teleop ready");
-        telemetry.addLine("Turret CENTERED, ramp DOWN, robot facing away from drivers");
+        telemetry.addLine("Turret CENTERED, robot facing away from drivers (ramp servo moves DOWN at INIT)");
         telemetry.addData("IMU angles", drive.getAnglesDebug());
         telemetry.update();
 
@@ -120,9 +117,9 @@ public class Team4Teleop extends LinearOpMode {
             if (wantIntake != intakeMode) {
                 intakeMode = wantIntake;
                 switch (intakeMode) {
-                    case FORWARD: intake.in();  transfer.run();     break;
-                    case REVERSE: intake.out(); transfer.reverse(); break;
-                    default:      intake.stop(); transfer.stop();   break;
+                    case FORWARD: transfer.run();     break;
+                    case REVERSE: transfer.reverse(); break;
+                    default:      transfer.stop();    break;
                 }
             }
 
@@ -175,7 +172,7 @@ public class Team4Teleop extends LinearOpMode {
                     : (flywheel.isAtSpeed(AT_SPEED_TOLERANCE_RPM) ? "READY" : "spinning up")));
             telemetry.addData("Kicker", shooting ? "SHOOTING" : "rest");
             flywheel.periodic();  // target / actual RPM
-            ramp.periodic();      // ramp target / current angle
+            ramp.periodic();      // ramp angle / servo position
             turret.periodic();    // turret ticks
             // calculate remaining teleop time
             double timeLeft = Math.max(0.0, TELEOP_LENGTH - teleopTimer.seconds());
@@ -191,7 +188,6 @@ public class Team4Teleop extends LinearOpMode {
         }
 
         // Make sure nothing keeps running after STOP, and leave the scheduler clean
-        intake.stop();
         transfer.stop();
         flywheel.stop();
         turret.stop();
