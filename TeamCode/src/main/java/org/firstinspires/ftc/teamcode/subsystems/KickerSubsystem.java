@@ -34,8 +34,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class KickerSubsystem {
 
     // ---- TUNE THESE ----
-    public static final double CLOSED_ANGLE = -60.0; // closed (reference): 50 deg counterclockwise of center
-    public static final double KICK_SWING = -95.0;   // kick = closed + this (negative = counterclockwise)
+    public static final double CLOSED_ANGLE = -35.0; // closed (reference): 50 deg counterclockwise of center
+    public static final double KICK_SWING = -50.0;   // kick = closed + this (negative = counterclockwise)
+
+    //KICK SHOULD BE -95.0. HOWEVER IN CURRENT TUNING CLOSED_ANGLE IS SET TO BLOCK AND KICK IS SET TO NEUTRAL (-60.0)
+
     public static final double KICK_TIME = 0.35;     // seconds to swing REST -> KICK (80 deg)
     public static final double REST_TIME = 0.35;     // seconds to swing KICK -> REST (80 deg)
     // FORWARD after robot test 3 (wiring fixed). Flip to REVERSE if it kicks the wrong way.
