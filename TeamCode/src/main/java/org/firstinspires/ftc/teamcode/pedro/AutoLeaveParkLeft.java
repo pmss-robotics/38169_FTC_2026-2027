@@ -23,7 +23,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 - and the parkHeading controls the direction the robots faces
  */
 @Autonomous(name = "Auto Leave Park", group = "Pedro", preselectTeleOp = "Matthew Teleop")
-public class AutoLeavePark extends LinearOpMode {
+public class AutoLeaveParkLeft extends LinearOpMode {
     private static final double parkX = -50;      // length of field is 144 in
     private static final double parkY = 4;       // length of field is 144 in
     private static final double parkHeading = 0;  //direction
