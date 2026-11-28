@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystems.FlyWheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.KickerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Team4Drive;
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.XAxisMotor;
+// import org.firstinspires.ftc.teamcode.subsystems.XAxisMotor;
 import org.firstinspires.ftc.teamcode.subsystems.YAxisMotor;
 
 /*
@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystems.YAxisMotor;
  *   X (tap)            : toggle shooter flywheel
  *   Back (hold)        : reverse intake/transfer + flywheel to clear jams
  *   D-pad up / down    : extend / retract shooter ramp (max 2/3 turn)
- *   D-pad left / right : turn turret left / right
+ *   D-pad left / right : (unused, no turret X on the robot)
  *   Start (tap)        : re-zero heading (point robot straight away from the drivers first)
  *
  * FUTURE (not wired yet):
@@ -40,7 +40,7 @@ public class Team4Teleop extends LinearOpMode {
     private static final double REVERSE_RPM = 1500.0;      // flywheel speed while Back is held
     private static final double TRIGGER_THRESHOLD = 0.5;   // how far to pull LT to shoot
     private static final double RAMP_DEG_PER_SEC = 120.0;  // ramp servo deg/s while D-pad held (0-240 in ~2 s)
-    private static final double TURRET_POWER = 0.4;        // turret power while D-pad held
+    // private static final double TURRET_POWER = 0.4;        // turret power while D-pad held
 
     // What a group of mechanisms is currently doing (only send hardware commands on change)
     private enum Mode { OFF, FORWARD, REVERSE }
@@ -49,7 +49,7 @@ public class Team4Teleop extends LinearOpMode {
     private TransferSubsystem transfer;
     private FlyWheelSubsystem flywheel;
     private KickerSubsystem kicker;
-    private XAxisMotor turret;
+    // private XAxisMotor turret;
     private YAxisMotor ramp;
     private final ElapsedTime teleopTimer = new ElapsedTime();
 
@@ -65,7 +65,7 @@ public class Team4Teleop extends LinearOpMode {
         transfer.init(hardwareMap);
         flywheel = new FlyWheelSubsystem(hardwareMap, telemetry);
         kicker = new KickerSubsystem(hardwareMap);
-        turret = new XAxisMotor(hardwareMap, telemetry);  // zeroes turret encoder: start CENTERED
+        // turret = new XAxisMotor(hardwareMap, telemetry);  // zeroes turret encoder: start CENTERED
         ramp = new YAxisMotor(hardwareMap, telemetry);    // ramp servo moves to fully DOWN at INIT
 
         // Toggle states
@@ -78,10 +78,10 @@ public class Team4Teleop extends LinearOpMode {
         // What we last told the hardware, so we only send commands when something changes
         Mode intakeMode = Mode.OFF;
         Mode flywheelMode = Mode.OFF;
-        boolean turretMoving = false;
+        // boolean turretMoving = false;
 
         telemetry.addLine("Team 4 Teleop ready");
-        telemetry.addLine("Turret CENTERED, robot facing away from drivers (ramp servo moves DOWN at INIT)");
+        telemetry.addLine("Robot facing away from drivers (ramp servo moves DOWN at INIT)");
         telemetry.addData("IMU angles", drive.getAnglesDebug());
         telemetry.update();
 
@@ -145,18 +145,21 @@ public class Team4Teleop extends LinearOpMode {
             }
 
             // ---------------- TURRET (D-pad left/right) ----------------
+            // TURRET X IS NOT ON THE ROBOT: everything turret-related is commented out.
+            // To bring it back, uncomment every line mentioning "turret" (import, field, init,
+            // this block, telemetry, stop) and add "turretMotorX" to the robot config.
             // TODO VisionAim: when VisionAim is on, skip this block and aim from the Limelight.
             // If left/right is backwards, swap true/false below (or flip the motor direction).
-            if (gamepad1.dpad_right && !gamepad1.dpad_left) {
-                turret.movement(TURRET_POWER, true);
-                turretMoving = true;
-            } else if (gamepad1.dpad_left && !gamepad1.dpad_right) {
-                turret.movement(TURRET_POWER, false);
-                turretMoving = true;
-            } else if (turretMoving) {
-                turret.stop();
-                turretMoving = false;
-            }
+            // if (gamepad1.dpad_right && !gamepad1.dpad_left) {
+                // turret.movement(TURRET_POWER, true);
+                // turretMoving = true;
+            // } else if (gamepad1.dpad_left && !gamepad1.dpad_right) {
+                // turret.movement(TURRET_POWER, false);
+                // turretMoving = true;
+            // } else if (turretMoving) {
+                // turret.stop();
+                // turretMoving = false;
+            // }
 
             // TODO Blocker: B toggles blocker.deploy() / blocker.retract() once BlockerMatthew is fixed.
 
@@ -173,7 +176,7 @@ public class Team4Teleop extends LinearOpMode {
             telemetry.addData("Kicker", shooting ? "SHOOTING" : "rest");
             flywheel.periodic();  // target / actual RPM
             ramp.periodic();      // ramp angle / servo position
-            turret.periodic();    // turret ticks
+            // turret.periodic();    // turret ticks
             // calculate remaining teleop time
             double timeLeft = Math.max(0.0, TELEOP_LENGTH - teleopTimer.seconds());
 
@@ -190,7 +193,7 @@ public class Team4Teleop extends LinearOpMode {
         // Make sure nothing keeps running after STOP, and leave the scheduler clean
         transfer.stop();
         flywheel.stop();
-        turret.stop();
+        // turret.stop();
         CommandScheduler.getInstance().reset();
     }
 }
