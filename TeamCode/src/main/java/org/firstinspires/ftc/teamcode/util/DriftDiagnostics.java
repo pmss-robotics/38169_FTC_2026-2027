@@ -42,10 +42,13 @@ public class DriftDiagnostics extends LinearOpMode {
         bl = hardwareMap.get(DcMotorEx.class, "bl");
         fr = hardwareMap.get(DcMotorEx.class, "fr");
         br = hardwareMap.get(DcMotorEx.class, "br");
-        fl.setDirection(DcMotor.Direction.REVERSE);
-        bl.setDirection(DcMotor.Direction.REVERSE);
-        fr.setDirection(DcMotor.Direction.FORWARD);
-        br.setDirection(DcMotor.Direction.FORWARD);
+        // Same directions as Team4Drive (including the MOTORS_FLIPPED switch)
+        DcMotor.Direction leftDir = Team4Drive.MOTORS_FLIPPED ? DcMotor.Direction.FORWARD : DcMotor.Direction.REVERSE;
+        DcMotor.Direction rightDir = Team4Drive.MOTORS_FLIPPED ? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD;
+        fl.setDirection(leftDir);
+        bl.setDirection(leftDir);
+        fr.setDirection(rightDir);
+        br.setDirection(rightDir);
         for (DcMotorEx m : new DcMotorEx[]{fl, bl, fr, br}) {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);   // plain power control; encoders still count
@@ -56,6 +59,7 @@ public class DriftDiagnostics extends LinearOpMode {
                 RevHubOrientationOnRobot.LogoFacingDirection.UP,
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));
 
+        telemetry.addLine("WATCH THE ROBOT: during 'Forward' it must physically move FORWARD.");
         telemetry.addLine("Clear about 8 ft in every direction.");
         telemetry.addLine("Press START, then A to run the tests. Y stops everything.");
         telemetry.update();

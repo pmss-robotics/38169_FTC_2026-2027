@@ -26,9 +26,12 @@ public class Team4Drive {
     public static double SETTLE_SECONDS = 0.25;        // wait after a turn before holding the new heading
     public static double STRAFE_GAIN = 1.0;            // try 1.1 if strafing feels weak
     public static double STICTION = 0.05;              // smallest power a wheel gets when asked to move
+    // Flips all four motor directions. The robot was driving backward and strafing the wrong way,
+    // so this starts on. Set it to false if forward is already forward.
+    public static boolean MOTORS_FLIPPED = true;
     // Wheel scale order: front left, back left, front right, back right
-    // The right side was pushing harder, so it is slowed a little. Retune with Drive Diagnostics.
-    public static double[] WHEEL_SCALE = {1.0, 1.0, 0.93, 0.93};
+    // Leave at 1.0 until the directions are right, then retune with Drive Diagnostics.
+    public static double[] WHEEL_SCALE = {1.0, 1.0, 1.0, 1.0};
 
     // Hardware components are private and encapsulated
     private final DcMotor frontLeftDrive;
@@ -51,11 +54,13 @@ public class Team4Drive {
         frontRightDrive = hardwareMap.get(DcMotor.class, "fr");
         backRightDrive = hardwareMap.get(DcMotor.class, "br");
 
-        // Motor Directions
-        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        // Motor Directions (MOTORS_FLIPPED swaps them all)
+        DcMotor.Direction leftDir = MOTORS_FLIPPED ? DcMotor.Direction.FORWARD : DcMotor.Direction.REVERSE;
+        DcMotor.Direction rightDir = MOTORS_FLIPPED ? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD;
+        frontLeftDrive.setDirection(leftDir);
+        backLeftDrive.setDirection(leftDir);
+        frontRightDrive.setDirection(rightDir);
+        backRightDrive.setDirection(rightDir);
 
         // Brake Behavior
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
