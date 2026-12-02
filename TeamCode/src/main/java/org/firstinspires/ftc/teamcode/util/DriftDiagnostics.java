@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.util;
+package org.firstinspires.ftc.teamcode.teleop;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.subsystems.Team4Drive;
 
 /*
  * DRIVE DIAGNOSTICS (test tool, not for matches)
@@ -18,7 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
  *   - how many degrees the robot TURNED during each move (from the IMU), and
  *   - how fast each wheel spun (from the motor encoders, if the encoder cables are plugged in).
  *
- * Then it prints suggested WHEEL_SCALE numbers for Team4DriveStable.
+ * Then it prints suggested WHEEL_SCALE numbers for Team4Drive.
  *
  * BEFORE YOU RUN IT: put the robot on the floor with about 8 feet of clear space in all four
  * directions, charge the battery, and have a spotter ready. Press Y at any time to stop.
@@ -85,6 +86,8 @@ public class DriftDiagnostics extends LinearOpMode {
             if (aborted) {
                 telemetry.addLine("STOPPED EARLY with Y. Press STOP, then run again.");
             }
+            double[] sc = Team4Drive.WHEEL_SCALE;
+            telemetry.addData("WHEEL_SCALE used (fl bl fr br)", "%.2f  %.2f  %.2f  %.2f", sc[0], sc[1], sc[2], sc[3]);
             for (int t = 0; t < 4; t++) {
                 telemetry.addData(names[t], describeTurn(yawChange[t]));
             }
@@ -94,13 +97,13 @@ public class DriftDiagnostics extends LinearOpMode {
             for (double v : fwd) { min = Math.min(min, v); max = Math.max(max, v); }
             if (max < 50) {
                 telemetry.addLine("NO ENCODER DATA. The drive motors' encoder cables may not be plugged in.");
-                telemetry.addLine("Skip WHEEL_SCALE and rely on heading hold in Team4DriveStable.");
+                telemetry.addLine("Skip WHEEL_SCALE and rely on heading hold in Team4Drive.");
             } else {
                 telemetry.addData("Forward wheel speeds (fl bl fr br)", "%.0f  %.0f  %.0f  %.0f", fwd[0], fwd[1], fwd[2], fwd[3]);
                 telemetry.addData("Strafe-right wheel speeds", "%.0f  %.0f  %.0f  %.0f",
                         wheelSpeed[3][0], wheelSpeed[3][1], wheelSpeed[3][2], wheelSpeed[3][3]);
                 telemetry.addData("Slowest vs fastest wheel", "%.0f%% apart", 100.0 * (max - min) / max);
-                telemetry.addLine("Suggested WHEEL_SCALE for Team4DriveStable:");
+                telemetry.addLine("Suggested WHEEL_SCALE for Team4Drive:");
                 telemetry.addLine(String.format("{%.3f, %.3f, %.3f, %.3f}",
                         min / fwd[0], min / fwd[1], min / fwd[2], min / fwd[3]));
             }
@@ -115,11 +118,13 @@ public class DriftDiagnostics extends LinearOpMode {
         double[] sum = new double[4];
         int samples = 0;
 
-        // Same mecanum mixing as the teleop (strafe right is positive)
-        fl.setPower(TEST_POWER * (forward + strafeRight));
-        bl.setPower(TEST_POWER * (forward - strafeRight));
-        fr.setPower(TEST_POWER * (forward - strafeRight));
-        br.setPower(TEST_POWER * (forward + strafeRight));
+        // Same mecanum mixing as the teleop (strafe right is positive), with the same
+        // WHEEL_SCALE numbers that Team4Drive uses, so you can test a change.
+        double[] s = Team4Drive.WHEEL_SCALE;
+        fl.setPower(TEST_POWER * (forward + strafeRight) * s[0]);
+        bl.setPower(TEST_POWER * (forward - strafeRight) * s[1]);
+        fr.setPower(TEST_POWER * (forward - strafeRight) * s[2]);
+        br.setPower(TEST_POWER * (forward + strafeRight) * s[3]);
 
         ElapsedTime timer = new ElapsedTime();
         while (opModeIsActive() && timer.seconds() < TEST_SECONDS) {
