@@ -44,7 +44,7 @@ public class CurveAutoPark extends LinearOpMode {
         follower.setStartingPose(start);
 
         telemetry.addLine("Place robot against the wall in the designated starting area");
-        telemetry.addData("Park spot", "x=%.1f y=%.1f", parkX, parkY);
+        telemetry.addData("Target", "x=%.1f y=%.1f", parkX, parkY);
         telemetry.update();
 
         waitForStart();
@@ -80,6 +80,7 @@ public class CurveAutoPark extends LinearOpMode {
                 && autoTimer.seconds() - startTime < timeLimitSeconds) {
             follower.update();
             telemetry.addData("Auto Time Left", "%.1f", Math.max(0.0, autoLength - autoTimer.seconds()));
+            telemetry.addLine("Get Ready For Auto Transition into Team4Teleop");
             telemetry.addData("x", follower.getPose().getX());
             telemetry.addData("y", follower.getPose().getY());
             telemetry.update();
