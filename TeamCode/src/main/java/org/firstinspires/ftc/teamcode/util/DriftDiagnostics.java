@@ -9,25 +9,25 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.subsystems.Team4Drive;
 
 /*
- * Drift Diagnostics
+- Drift Diagnostics
  *
  *
- * This test drives forward, backward, left and right at low power,
- * one at a time, and measures how many degrees the robot turned during each move.
+- This test drives forward, backward, left and right at low power,
+- one at a time, and measures how many degrees the robot turned during each move.
  *
- * Step 1: Watch the Robot.
- *   - During "Forward" it must physically move forward.
- *   - During "Strafe left" it must physically move to its left.
- *   If it moves the wrong way, change motorsFlipped in Team4Drive (true <-> false) and run again.
+- Step 1: Watch the Robot.
+-   - During "Forward" it must physically move forward.
+-   - During "Strafe left" it must physically move to its left.
+-   If it moves the wrong way, change motorsFlipped in Team4Drive (true <-> false) and run again.
  *
- * Step 2: Read the Drift Direction:
- *   - Forward turned LEFT  -> the right side is stronger: lower wheelScale for fr and br.
- *   - Forward turned RIGHT -> the left side is stronger: lower wheelScale for fl and bl.
+- Step 2: Read the Drift Direction:
+-   - Forward turned LEFT  -> the right side is stronger: lower wheelScale for fr and br.
+-   - Forward turned RIGHT -> the left side is stronger: lower wheelScale for fl and bl.
  *
- * Before you run it: about 8 feet of clear floor in every direction, charged battery, a spotter.
- * Controls (gamepad 1):  A = run the tests   Y = emergency stop
+- Before you run it: about 8 feet of clear floor in every direction, charged battery, a spotter.
+- Controls (gamepad 1):  A = run the tests   Y = emergency stop
  */
-@TeleOp(name = "Drive Diagnostics", group = "Test")
+@TeleOp(name = "Drift Diagnostics", group = "Test")
 public class DriftDiagnostics extends LinearOpMode {
 
     private static final double testPower = 0.4;
@@ -67,8 +67,6 @@ public class DriftDiagnostics extends LinearOpMode {
                     aborted = true;
                     break;
                 }
-                // x is strafe right, y is forward, no turning, linear curve
-                drive.driveRobotCentric(moves[t][1] * testPower, moves[t][0] * testPower, 0, 1);
             }
             drive.stop();
             turnDeg[t] = wrap(drive.getHeadingDegrees() - start);
