@@ -1,4 +1,6 @@
-package org.firstinspires.ftc.teamcode.teleop;
+package org.firstinspires.ftc.teamcode.util;
+
+import android.annotation.SuppressLint;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -7,20 +9,20 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.subsystems.Team4Drive;
 
 /*
- * DRIVE DIAGNOSTICS (test tool, not for matches)
+ * Drift Diagnostics
  *
- * This drives the robot THROUGH Team4Drive (robot-centric, heading hold off), so what you see
- * here is exactly what teleop does. It drives forward, backward, left and right at low power,
+ *
+ * This test drives forward, backward, left and right at low power,
  * one at a time, and measures how many degrees the robot turned during each move.
  *
- * STEP 1: WATCH THE ROBOT, not the screen.
- *   - During "Forward" it must physically move forward (toward the front bumper side).
+ * Step 1: Watch the Robot.
+ *   - During "Forward" it must physically move forward.
  *   - During "Strafe left" it must physically move to its left.
- *   If it moves the wrong way, change MOTORS_FLIPPED in Team4Drive (true <-> false) and run again.
+ *   If it moves the wrong way, change motorsFlipped in Team4Drive (true <-> false) and run again.
  *
- * STEP 2: read the turns. Only after step 1 is right do the numbers mean anything:
- *   - Forward turned LEFT  -> the right side is stronger: lower WHEEL_SCALE for fr and br.
- *   - Forward turned RIGHT -> the left side is stronger: lower WHEEL_SCALE for fl and bl.
+ * Step 2: Read the Drift Direction:
+ *   - Forward turned LEFT  -> the right side is stronger: lower wheelScale for fr and br.
+ *   - Forward turned RIGHT -> the left side is stronger: lower wheelScale for fl and bl.
  *
  * Before you run it: about 8 feet of clear floor in every direction, charged battery, a spotter.
  * Controls (gamepad 1):  A = run the tests   Y = emergency stop
@@ -28,17 +30,17 @@ import org.firstinspires.ftc.teamcode.subsystems.Team4Drive;
 @TeleOp(name = "Drive Diagnostics", group = "Test")
 public class DriftDiagnostics extends LinearOpMode {
 
-    private static final double TEST_POWER = 0.4;
-    private static final double TEST_SECONDS = 1.5;
-    private static final double PAUSE_SECONDS = 1.0;
+    private static final double testPower = 0.4;
+    private static final double testSeconds = 1.5;
+    private static final double pauseSeconds = 1.0;
 
     @Override
     public void runOpMode() {
         Team4Drive drive = new Team4Drive(hardwareMap);
         drive.setHeadingHold(false);          // we want to see the raw lean
 
-        telemetry.addLine("WATCH THE ROBOT: during 'Forward' it must physically move FORWARD.");
-        telemetry.addLine("Clear about 8 ft in every direction.");
+        telemetry.addLine("Watch the Robot: during 'Forward' it must physically move forward.");
+        telemetry.addLine("Clear about 8 ft in cross shape formation.");
         telemetry.addLine("Press START, then A to run the tests. Y stops everything.");
         telemetry.update();
         waitForStart();
@@ -60,17 +62,17 @@ public class DriftDiagnostics extends LinearOpMode {
 
             double start = drive.getHeadingDegrees();
             ElapsedTime timer = new ElapsedTime();
-            while (opModeIsActive() && timer.seconds() < TEST_SECONDS) {
+            while (opModeIsActive() && timer.seconds() < testSeconds) {
                 if (gamepad1.y) {
                     aborted = true;
                     break;
                 }
                 // x is strafe right, y is forward, no turning, linear curve
-                drive.driveRobotCentric(moves[t][1] * TEST_POWER, moves[t][0] * TEST_POWER, 0, 1);
+                drive.driveRobotCentric(moves[t][1] * testPower, moves[t][0] * testPower, 0, 1);
             }
             drive.stop();
             turnDeg[t] = wrap(drive.getHeadingDegrees() - start);
-            sleep((long) (PAUSE_SECONDS * 1000));
+            sleep((long) (pauseSeconds * 1000));
         }
         drive.stop();
 
@@ -79,9 +81,9 @@ public class DriftDiagnostics extends LinearOpMode {
             if (aborted) {
                 telemetry.addLine("STOPPED EARLY with Y. Press STOP, then run again.");
             }
-            telemetry.addData("MOTORS_FLIPPED now", Team4Drive.MOTORS_FLIPPED);
-            double[] sc = Team4Drive.WHEEL_SCALE;
-            telemetry.addData("WHEEL_SCALE (fl bl fr br)", "%.2f  %.2f  %.2f  %.2f", sc[0], sc[1], sc[2], sc[3]);
+            telemetry.addData("motorsFlipped now", Team4Drive.motorsFlipped);
+            double[] sc = Team4Drive.wheelScale;
+            telemetry.addData("wheelScale (fl bl fr br)", "%.2f  %.2f  %.2f  %.2f", sc[0], sc[1], sc[2], sc[3]);
             for (int t = 0; t < 4; t++) {
                 telemetry.addData(names[t], describeTurn(turnDeg[t]));
             }
@@ -91,6 +93,7 @@ public class DriftDiagnostics extends LinearOpMode {
         }
     }
 
+    @SuppressLint("DefaultLocale")
     private String describeTurn(double deg) {
         if (Math.abs(deg) < 1.0) return String.format("straight (%.1f deg)", deg);
         return String.format("%s %.1f deg", deg > 0 ? "turned LEFT" : "turned RIGHT", Math.abs(deg));
