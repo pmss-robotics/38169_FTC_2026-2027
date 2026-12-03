@@ -16,10 +16,10 @@ public class Team4Drive {
 
     // ---- TUNE THESE ----
     public static boolean HEADING_HOLD_ON = true;      // starts on; can be toggled in teleop
-    public static double HEADING_KP = 1.2;             // how hard it fixes a lean (higher = stronger)
-    public static double HEADING_KD = 0.08;            // damping so the fix doesn't wobble
+    public static double HEADING_KP = 0.8;             // how hard it fixes a lean (higher = stronger)
+    public static double HEADING_KD = 0.06;            // damping so the fix doesn't wobble
     public static double HEADING_SIGN = 1.0;           // change to -1.0 if the fix pushes the wrong way
-    public static double MAX_CORRECTION = 0.25;        // the fix never adds more turn than this
+    public static double MAX_CORRECTION = 0.15;        // the fix never adds more turn than this
     public static double HOLD_DEADBAND_DEG = 0.7;      // ignore leans smaller than this
     public static double TURN_STICK_DEADBAND = 0.05;   // right stick below this = not turning
     public static double MOVE_STICK_DEADBAND = 0.05;   // left stick below this = not moving
@@ -28,10 +28,14 @@ public class Team4Drive {
     public static double STICTION = 0.05;              // smallest power a wheel gets when asked to move
     // Flips all four motor directions. The robot was driving backward and strafing the wrong way,
     // so this starts on. Set it to false if forward is already forward.
-    public static boolean MOTORS_FLIPPED = true;
+    public static boolean MOTORS_FLIPPED = false;
+    // Field centric only: if "stick up" moves the robot TOWARD you instead of away, set this to 180.
+    public static double FIELD_OFFSET_DEG = 180.0;
+    // If pushing the right stick right turns the robot LEFT, set this to true.
+    public static boolean TURN_INVERTED = false;
     // Wheel scale order: front left, back left, front right, back right
     // Leave at 1.0 until the directions are right, then retune with Drive Diagnostics.
-    public static double[] WHEEL_SCALE = {1.0, 1.0, 1.0, 1.0};
+    public static double[] WHEEL_SCALE = {1.0, 1.0, 0.85, 1.0};   // fl, bl, fr, br
 
     // Hardware components are private and encapsulated
     private final DcMotor frontLeftDrive;
@@ -100,8 +104,10 @@ public class Team4Drive {
         rx = headingHold(x, y, rx, botDirection);
 
         // movement relative to robot direction aka Field Centric Driving
-        double rotX = x * Math.cos(-botDirection) - y * Math.sin(-botDirection);
-        double rotY = x * Math.sin(-botDirection) + y * Math.cos(-botDirection);
+        // (FIELD_OFFSET_DEG fixes a heading that is turned around, for example by 180)
+        double fieldDirection = botDirection + Math.toRadians(FIELD_OFFSET_DEG);
+        double rotX = x * Math.cos(-fieldDirection) - y * Math.sin(-fieldDirection);
+        double rotY = x * Math.sin(-fieldDirection) + y * Math.cos(-fieldDirection);
 
         setMotors(rotX, rotY, rx);
     }
@@ -159,6 +165,9 @@ public class Team4Drive {
     // Mecanum math: turns x, y and turning into power for each motor
     private void setMotors(double x, double y, double rx) {
         x *= STRAFE_GAIN;
+        if (TURN_INVERTED) {
+            rx = -rx;   // the stick turn and the lean fix are both flipped here
+        }
 
         // Denominator scaling to equally put power in each motor
         double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
