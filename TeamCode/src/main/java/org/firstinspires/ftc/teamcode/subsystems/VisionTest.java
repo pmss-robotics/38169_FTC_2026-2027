@@ -1,6 +1,5 @@
 
 package org.firstinspires.ftc.teamcode.subsystems;
-
 // FTC OpMode
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -49,14 +48,23 @@ public class VisionTest extends LinearOpMode {
     private DcMotorEx aimMotor;
 
     // Change this to true AFTER testing vision
-    private static final boolean ENABLE_MOTOR = false;
 
     // Motor calibration (PLACEHOLDERS)
     private static final double TICKS_PER_DEGREE = 10.0;
 
     // Maximum allowed shooter rotation ***** IF THIS IS 60 DEGREES BOTH WAYS CHANGE TO 60 ******
     private static final double MAX_ANGLE = 30.0;
+    // ==========================================
+    // 2.5. MOTOR SIMULATION
+    // ==========================================
+    // Virtual turret
+    private double turretHorizontal = 0;
+    private double turretVertical = 0;
 
+    // Visualization settings
+    private static final double TURRET_LENGTH = 8.0;
+    private static final double ROBOT_CENTER_X = 0;
+    private static final double ROBOT_CENTER_Y = 0;
     // ==========================================
     // 3. CAMERA POSITION
     // ==========================================
@@ -146,32 +154,9 @@ public class VisionTest extends LinearOpMode {
                 .startCameraStream(portal, 30);
 
         // ==========================================
-        // 6. INITIALIZE AIM MOTOR
+        // 6. NOTHING
         // ==========================================
 
-        if (ENABLE_MOTOR) {
-
-            aimMotor = hardwareMap.get(
-                    DcMotorEx.class,
-                    "aimMotor"
-            );
-
-            aimMotor.setZeroPowerBehavior(
-                    DcMotor.ZeroPowerBehavior.BRAKE
-            );
-
-            aimMotor.setMode(
-                    DcMotor.RunMode.STOP_AND_RESET_ENCODER
-            );
-
-            aimMotor.setTargetPosition(0);
-
-            aimMotor.setMode(
-                    DcMotor.RunMode.RUN_TO_POSITION
-            );
-
-            aimMotor.setPower(0.25);
-        }
 
         // ==========================================
         // 7. WAIT FOR CAMERA
@@ -188,7 +173,6 @@ public class VisionTest extends LinearOpMode {
         }
 
         telemetry.addLine("Vision System Ready");
-        telemetry.addData("Motor Enabled", ENABLE_MOTOR);
         telemetry.update();
 
         waitForStart();
@@ -342,6 +326,10 @@ public class VisionTest extends LinearOpMode {
                         MAX_ANGLE
                 );
 
+                // FTC AprilTag elevation is the vertical
+                // angle needed to point toward the tag.
+                turretVertical = targetTag.ftcPose.elevation;
+
                 // ==========================================
                 // 13. CONTROL SHOOTER MOTOR
                 // ==========================================
@@ -350,11 +338,6 @@ public class VisionTest extends LinearOpMode {
                         limitedAngle * TICKS_PER_DEGREE
                 );
 
-                if (ENABLE_MOTOR) {
-                    aimMotor.setPower(0.25);
-                    aimMotor.setTargetPosition(targetTicks);
-
-                }
 
                 // ==========================================
                 // 14. TELEMETRY
@@ -408,22 +391,11 @@ public class VisionTest extends LinearOpMode {
 
                 telemetry.addLine("--- SHOOTER ---");
 
-                telemetry.addData(
-                        "Motor Enabled",
-                        ENABLE_MOTOR
-                );
 
                 telemetry.addData(
                         "Target Ticks",
                         targetTicks
                 );
-
-                if (ENABLE_MOTOR) {
-                    telemetry.addData(
-                            "Current Ticks",
-                            aimMotor.getCurrentPosition()
-                    );
-                }
 
             } else {
 
@@ -431,7 +403,6 @@ public class VisionTest extends LinearOpMode {
                 telemetry.addLine("Shooter holding last position");
 
             }
-
             telemetry.update();
 
             sleep(20);
@@ -440,10 +411,6 @@ public class VisionTest extends LinearOpMode {
         // ==========================================
         // 15. CLEANUP
         // ==========================================
-
-        if (ENABLE_MOTOR) {
-            aimMotor.setPower(0);
-        }
 
         portal.close();
     }
