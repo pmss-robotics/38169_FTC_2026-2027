@@ -24,5 +24,9 @@ dependencies {
     implementation 'org.ftclib.ftclib:core:2.1.1'
     // dashboard library
     implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
+
+    implementation 'com.pedropathing:telemetry:1.0.0'
+    //Panels
+    implementation 'com.bylazar:fullpanels:1.0.12'
 }
 
