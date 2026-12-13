@@ -115,6 +115,18 @@ public class Team4Drive {
         setMotors(rotX, rotY, rx);
     }
 
+    public void driveRobotCentric(double rawX, double rawY,
+                                  double rawRx, int inputCurve) {
+        double x = curve(rawX, inputCurve);
+        double y = curve(rawY, inputCurve);
+        double rx = curve(rawRx, inputCurve);
+
+        holding = false;
+        sinceTurn.reset();
+
+        setMotors(x, y, rx);
+    }
+
     // helper methods
 
     // makes small stick movements smaller so slow driving is easier to control (input curving)

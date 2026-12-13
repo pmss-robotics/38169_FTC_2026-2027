@@ -34,10 +34,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class KickerSubsystem {
 
     // ---- TUNE THESE ----
-    public static final double CLOSED_ANGLE = 60.0; // closed (reference): 50 deg counterclockwise of center
+    public static final double CLOSED_ANGLE = 50.0; // closed (reference): 50 deg counterclockwise of center
 
     //-35
-    public static final double KICK_SWING = -10.0;   // kick = closed + this (negative = counterclockwise)
+    public static final double KICK_SWING = -64.0;   // kick = closed + this (negative = counterclockwise)
     
     //25
 
