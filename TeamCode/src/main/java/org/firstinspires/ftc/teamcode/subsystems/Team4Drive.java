@@ -105,23 +105,16 @@ public class Team4Drive {
         // get robot direction from IMU
         double botDirection = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
+        // add the automatic lean fix to the turning
+        rx = headingHold(x, y, rx, botDirection);
+
         // movement relative to robot direction aka Field Centric Driving
-        double rotX = x * Math.cos(-botDirection) - y * Math.sin(-botDirection);
-        double rotY = x * Math.sin(-botDirection) + y * Math.cos(-botDirection);
+        // (fieldOffsetDeg fixes a heading that is turned around, for example by 180)
+        double fieldDirection = botDirection + Math.toRadians(fieldOffsetDeg);
+        double rotX = x * Math.cos(-fieldDirection) - y * Math.sin(-fieldDirection);
+        double rotY = x * Math.sin(-fieldDirection) + y * Math.cos(-fieldDirection);
 
-        // Denominator scaling to equally put power in each motor
-        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1.0);
-
-        double flPower = (rotY + rotX + rx) / denominator;
-        double blPower = (rotY - rotX + rx) / denominator;
-        double frPower = (rotY - rotX - rx) / denominator;
-        double brPower = (rotY + rotX - rx) / denominator;
-
-        // put power in motors with speed multiplier
-        frontLeftDrive.setPower(flPower);
-        backLeftDrive.setPower(blPower);
-        frontRightDrive.setPower(frPower);
-        backRightDrive.setPower(brPower);
+        setMotors(rotX, rotY, rx);
     }
 
     // Field-centric driving with externally controlled rotation
