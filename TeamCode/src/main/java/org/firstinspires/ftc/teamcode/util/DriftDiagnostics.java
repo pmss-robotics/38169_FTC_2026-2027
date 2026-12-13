@@ -37,7 +37,6 @@ public class DriftDiagnostics extends LinearOpMode {
     @Override
     public void runOpMode() {
         Team4Drive drive = new Team4Drive(hardwareMap);
-        drive.setHeadingHold(false);          // we want to see the raw lean
 
         telemetry.addLine("Watch the Robot: during 'Forward' it must physically move forward.");
         telemetry.addLine("Clear about 8 ft in cross shape formation.");

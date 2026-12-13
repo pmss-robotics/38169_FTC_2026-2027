@@ -5,6 +5,8 @@ repositories {
     maven { url = 'https://maven.pedropathing.com' }
     //FTC Dashboard
     maven { url = 'https://maven.brott.dev/' }
+    //Panels
+    maven { url = 'https://mymaven.bylazar.com/releases' }
 }
 
 dependencies {
