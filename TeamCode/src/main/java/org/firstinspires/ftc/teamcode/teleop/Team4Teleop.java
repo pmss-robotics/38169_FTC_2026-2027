@@ -119,11 +119,7 @@ public class Team4Teleop extends LinearOpMode {
             }
             double moveX = (REVERSE_STRAFE ? -1.0 : 1.0) * gamepad1.left_stick_x;
             double moveY = (REVERSE_FORWARD_BACK ? -1.0 : 1.0) * -gamepad1.left_stick_y;
-            if (fieldCentric) {
-                drive.drive(moveX, moveY, gamepad1.right_stick_x, INPUT_CURVE);
-            } else {
-                drive.driveRobotCentric(moveX, moveY, gamepad1.right_stick_x, INPUT_CURVE);
-            }
+            drive.drive(moveX, moveY, gamepad1.right_stick_x, INPUT_CURVE);
 
             // ---------------- TOGGLES ----------------
             if (gamepad1.y && !lastY) intakeOn = !intakeOn;

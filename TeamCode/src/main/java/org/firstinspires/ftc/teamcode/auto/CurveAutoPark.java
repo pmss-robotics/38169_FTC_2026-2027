@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  */
 @Autonomous(name = "CurveAutoPark", group = "Pedro", preselectTeleOp = "Team 4 Teleop")
 public class CurveAutoPark extends LinearOpMode {
-    private static final double parkX = 10;        // length of field is 144 in
+    private static final double parkX = 8;        // length of field is 144 in
     private static final double parkY = 90;       // length of field is 144 in
     private static final double parkHeading = 0;  // direction
 

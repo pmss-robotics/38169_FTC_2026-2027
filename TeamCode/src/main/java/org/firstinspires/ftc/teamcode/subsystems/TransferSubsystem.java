@@ -22,7 +22,7 @@ public class TransferSubsystem {
 
         // FORWARD after robot test 2: REVERSE ran the intake/transfer the wrong way.
         // If it ever runs backwards again, flip this to REVERSE.
-        motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
